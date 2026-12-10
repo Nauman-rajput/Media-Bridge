@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/logo.png" alt="Media Bridge logo" width="112" height="112">
+
 # Media Bridge
 
 **A self-hosted media hub for local video playback, direct links, and online streams.**

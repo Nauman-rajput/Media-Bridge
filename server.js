@@ -727,6 +727,7 @@ function createStreamServer(input = {}, options = {}) {
         '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
         '/style.css': ['style.css', 'text/css; charset=utf-8'],
         '/favicon.svg': ['favicon.svg', 'image/svg+xml'],
+        '/logo.png': ['logo.png', 'image/png'],
       };
       const asset = assets[url.pathname];
       if (!asset) return json(res, 404, { error: 'Not found.' });
