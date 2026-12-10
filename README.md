@@ -6,9 +6,11 @@
 
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![License](https://img.shields.io/badge/License-Not%20Specified-lightgrey)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/codeql.yml/badge.svg)](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/codeql.yml)
 
-[Repository](https://github.com/Nauman-rajput/Media-Bridge) · [Issues](https://github.com/Nauman-rajput/Media-Bridge/issues)
+[Repository](https://github.com/Nauman-rajput/Media-Bridge) · [Issues](https://github.com/Nauman-rajput/Media-Bridge/issues) · [Security](SECURITY.md)
 
 </div>
 
@@ -95,15 +97,16 @@ Available example settings:
 | `logRequests` | Enable request logging |
 | `lanAccess` | Allow access from devices on the local network |
 | `publicServer` | Enable public-server mode |
-| `lanPin` | Optional PIN used by the LAN access flow |
+| `lanPin` | PIN used by the LAN access flow when enabled |
 | `maxCompatibleStreams` | Maximum number of compatible streams |
 
-Keep private configuration and credentials out of version control. Use `config.example.json` as the shareable template.
+Keep private configuration and credentials out of version control. Use `config.example.json` as the shareable template. Review [SECURITY.md](SECURITY.md) before enabling LAN access or deploying the service publicly.
 
 ## Project Structure
 
 ```text
 .
+├── .github/            # Issue templates, pull request template, CI and CodeQL
 ├── public/             # Browser interface, styles, and client-side logic
 ├── ffmpeg/             # Bundled media tools and archives
 ├── tests/              # Automated tests
@@ -120,7 +123,7 @@ Keep private configuration and credentials out of version control. Use `config.e
 
 ## Development
 
-Install no front-end packages; the browser interface uses native web technologies.
+The browser interface uses native web technologies. The server uses Node.js built-in modules.
 
 Run the automated test suite with:
 
@@ -134,6 +137,16 @@ Start the application in development with:
 npm run dev
 ```
 
+Pull requests are checked by GitHub Actions. The repository also runs CodeQL analysis for JavaScript. These automated checks help identify issues but do not replace manual review or deployment hardening.
+
+## Project Policies
+
+- [Security Policy](SECURITY.md) — vulnerability reporting and deployment security guidance.
+- [Privacy](PRIVACY.md) — data handled by the application and deployment considerations.
+- [Contributing](CONTRIBUTING.md) — development workflow and pull request requirements.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — community participation standards.
+- [Support](SUPPORT.md) — bug reports and troubleshooting.
+
 ## Troubleshooting
 
 - **Server does not start:** confirm that Node.js 22 or newer is installed.
@@ -143,7 +156,7 @@ npm run dev
 
 ## License
 
-No license file is currently included. Unless a license is added, the repository's default copyright applies and reuse or redistribution is not automatically granted.
+Media Bridge is released under the [MIT License](LICENSE). You may use, modify, and distribute the software subject to the terms of that license.
 
 ---
 
