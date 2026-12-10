@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1018">
+  <title>STREAM — Open Video Streamer</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="ambient-scene" id="ambientScene" aria-hidden="true">
+    <div class="ambient-orb orb-left"></div><div class="ambient-orb orb-center"></div><div class="ambient-orb orb-right"></div>
+  </div>
+  <main>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="STREAM home">
+        <span class="brand-mark">S</span>
+        <span class="brand-name">STREAM<small>OPEN LINK PLAYER</small></span>
+      </a>
+      <div class="header-actions">
+        <span class="lan-status" id="lanStatus" title="LAN access status">LAN: checking…</span>
+        <button id="closeVideo" class="icon-button" data-icon="close" aria-label="Close stream" title="Close stream" hidden></button>
+        <button id="shortcuts" class="icon-button desktop-control" data-icon="keyboard" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"></button>
+        <button id="openSettings" class="icon-button" data-icon="settings" aria-label="Playback settings" title="Playback settings"></button>
+        <button id="theme" class="icon-button" data-icon="sun" aria-label="Switch to light theme" title="Switch to light theme"></button>
+      </div>
+    </header>
+
+    <form id="streamForm" class="stream-bar" aria-label="Stream video from URL">
+      <span data-icon="link"></span>
+      <input id="streamUrl" type="text" inputmode="url" placeholder="Paste any video link (YouTube, MP4, M3U8, or file:///...)" aria-label="Video URL to stream" autocomplete="off" spellcheck="false" required>
+      <button id="pasteBtn" class="button secondary" type="button" title="Paste link from clipboard">Paste</button>
+      <button id="localFileBtn" class="button secondary" type="button" title="Open a local video file">File</button>
+      <button id="streamBtn" class="button primary" type="submit"><span data-icon="play"></span><span>Stream</span></button>
+    </form>
+
+    <section class="theater is-idle" id="theater" aria-label="Video player">
+      <div class="screen" id="screen">
+        <video id="video" playsinline preload="auto" aria-label="Video playback"></video>
+        <div class="now-row">
+          <div class="now-copy">
+            <span class="eyebrow" id="nowLabel">READY TO STREAM</span>
+            <h2 id="nowTitle">Paste a link above to start watching</h2>
+          </div>
+          <span class="codec-chip" id="codecChip" hidden></span>
+          <button id="screenshot" class="icon-button screenshot-button" data-icon="camera" aria-label="Save screenshot" title="Save screenshot"></button>
+        </div>
+        <div id="welcome" class="welcome">
+          <div class="hero-mark" data-icon="film"></div>
+          <span class="eyebrow">ANY OPEN SITE · ANY DIRECT LINK</span>
+          <h2>Paste a link. Press Stream.</h2>
+          <p>Supports direct MP4/WebM/MKV links, HLS/M3U8 streams, and open video sites.<br>Switch quality anytime to match your Wi-Fi speed.</p>
+        </div>
+        <div id="busy" class="loading-overlay" hidden><span class="progress-ring" aria-hidden="true"></span><span id="busyText">Preparing stream…</span></div>
+        <div id="playerError" class="player-error" hidden>
+          <span data-icon="alert"></span>
+          <h3>Playback interrupted.</h3>
+          <p id="errorText">This stream could not play directly.</p>
+          <button id="retryCompat" class="button primary"><span data-icon="play"></span>Try 720p compatible stream</button>
+        </div>
+      </div>
+      <div class="deck" id="deck">
+        <div class="timeline">
+          <span id="elapsed" class="time">0:00</span>
+          <div class="seek-wrap" id="seekWrap">
+            <div id="buffered" class="buffered" aria-hidden="true"></div>
+            <input id="seek" class="range seek-range" aria-label="Seek position" aria-valuetext="0 seconds" type="range" min="0" max="1000" value="0">
+            <output id="seekTooltip" class="seek-tooltip" hidden>0:00</output>
+          </div>
+          <span id="duration" class="time">0:00</span>
+        </div>
+        <div class="controls">
+          <div class="transport">
+            <button id="play" class="icon-button play-button" data-icon="play" aria-label="Play or pause" title="Play or pause (Space)"></button>
+            <button id="repeat" class="icon-button desktop-control" data-icon="repeat" aria-label="Loop video" aria-pressed="false" title="Loop: off"></button>
+            <div class="volume-group">
+              <button id="mute" class="icon-button" data-icon="volume" aria-label="Mute" title="Mute (M)"></button>
+              <input id="volume" class="range" aria-label="Volume" type="range" min="0" max="1" step="0.01" value="0.8">
+            </div>
+          </div>
+          <div class="view-controls">
+            <div id="qualityDropdown" class="dropdown desktop-control"></div>
+            <div id="speedDropdown" class="dropdown"></div>
+            <button id="captions" class="icon-button" data-icon="captions" aria-label="Load subtitles" title="Load SRT or VTT subtitles"></button>
+            <button id="settings" class="icon-button" data-icon="settings" aria-label="Playback settings" title="Playback settings"></button>
+            <button id="pip" class="icon-button desktop-control" data-icon="pip" aria-label="Picture in picture" title="Picture in picture (P)"></button>
+            <button id="fullscreen" class="icon-button" data-icon="fullscreen" aria-label="Fullscreen" title="Fullscreen (F)"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recentSection" class="recent-section" aria-label="Recent links" hidden>
+      <div class="section-heading">
+        <h2>Recent streams</h2>
+        <button id="clearRecent" class="button secondary small-button" type="button">Clear history</button>
+      </div>
+      <div id="recentList" class="recent-list"></div>
+    </section>
+
+    <footer>STREAM · Standalone open-link player.</footer>
+  </main>
+
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="dialog-header">
+      <div><span class="eyebrow">STREAM SETTINGS</span><h2 id="settingsTitle">Playback & appearance</h2></div>
+      <button class="icon-button" id="closeSettings" data-icon="close" aria-label="Close settings" title="Close settings"></button>
+    </div>
+    <div class="dialog-content">
+      <section class="settings-group" aria-labelledby="playbackHeading"><h3 id="playbackHeading">Playback</h3>
+        <div class="setting"><span>Video quality<small>Auto adjusts to Wi-Fi; lower quality reduces lag</small></span><div id="qualitySettingDropdown" class="dropdown"></div></div>
+        <div class="setting"><span>Fit video</span><div id="fitDropdown" class="dropdown"></div></div>
+        <label class="setting"><span>Loop current stream</span><input class="switch" id="loopSetting" type="checkbox"></label>
+      </section>
+      <section class="settings-group" aria-labelledby="appearanceHeading"><h3 id="appearanceHeading">Appearance</h3>
+        <label class="setting"><span>Ambient lighting<small>Colors follow your video</small></span><input class="switch" id="ambient" type="checkbox" checked></label>
+        <label class="setting"><span>Glass interface</span><input class="switch" id="glass" type="checkbox" checked></label>
+        <label class="setting"><span>Light theme</span><input class="switch" id="lightTheme" type="checkbox"></label>
+      </section>
+      <section class="settings-group" aria-labelledby="pictureHeading"><h3 id="pictureHeading">Picture & subtitles</h3>
+        <label class="setting"><span>Brightness</span><input id="brightness" class="range" aria-label="Brightness" type="range" min="0.5" max="1.5" step="0.05" value="1"></label>
+        <label class="setting"><span>Contrast</span><input id="contrast" class="range" aria-label="Contrast" type="range" min="0.5" max="1.5" step="0.05" value="1"></label>
+        <div class="setting"><span>External SRT / VTT</span><button id="clearSubs" class="button secondary small-button">Remove subtitles</button></div>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <button id="resetSettings" class="button secondary">Reset to defaults</button>
+      <button id="doneSettings" class="button primary">Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="keysDialog" aria-labelledby="keysTitle">
+    <div class="dialog-header">
+      <h2 id="keysTitle">Keyboard shortcuts</h2>
+      <button id="closeKeys" class="icon-button" data-icon="close" aria-label="Close shortcuts" title="Close shortcuts"></button>
+    </div>
+    <dl>
+      <dt>Space / K</dt><dd>Play or pause</dd>
+      <dt>Left / Right</dt><dd>Seek 5 seconds</dd>
+      <dt>J / L</dt><dd>Seek 10 seconds</dd>
+      <dt>Up / Down</dt><dd>Volume</dd>
+      <dt>M / F / P</dt><dd>Mute / fullscreen / mini player</dd>
+      <dt>/</dt><dd>Focus link box</dd>
+    </dl>
+  </dialog>
+
+  <input id="subFile" type="file" accept=".srt,.vtt" aria-label="Subtitle file" hidden>
+  <input id="localFileInput" type="file" accept="video/*,.mkv,.mp4,.m4v,.webm,.ogv,.mov,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg,.3gp" aria-label="Local video file" hidden>
+  <div id="toast" class="toast" role="status" hidden><span data-icon="check"></span><span id="toastText"></span></div>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: frame-stream-player
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PUBLIC_SERVER
+        value: "1"
+      - key: PORT
+        value: "8010"

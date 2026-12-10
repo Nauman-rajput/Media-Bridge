@@ -1,0 +1,9 @@
+{
+  "toolsFolder": "./ffmpeg",
+  "port": 8010,
+  "logRequests": true,
+  "lanAccess": false,
+  "publicServer": false,
+  "lanPin": "",
+  "maxCompatibleStreams": 4
+}
