@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1018">
-  <title>STREAM — Open Video Streamer</title>
-  <link rel="icon" href="./favicon.svg?v=stream4" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=stream4">
+  <title>FRAME Media Player</title>
+  <link rel="icon" href="./favicon.svg?v=frame1" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=frame1">
 </head>
 <body>
   <div class="ambient-scene" id="ambientScene" aria-hidden="true">
@@ -14,9 +14,9 @@
   </div>
   <main>
     <header class="topbar">
-      <a class="brand" href="./" aria-label="STREAM home">
-        <span class="brand-mark">S</span>
-        <span class="brand-name">STREAM<small>OPEN LINK PLAYER</small></span>
+      <a class="brand" href="./" aria-label="FRAME Media Player home">
+        <span class="brand-mark">F</span>
+        <span class="brand-name">FRAME<small>MEDIA PLAYER</small></span>
       </a>
       <div class="header-actions">
         <span class="lan-status" id="lanStatus" title="LAN access status">LAN: checking…</span>
@@ -99,12 +99,12 @@
       <div id="recentList" class="recent-list"></div>
     </section>
 
-    <footer>STREAM · Standalone open-link player.</footer>
+    <footer>FRAME Media Player · Local media and online streams.</footer>
   </main>
 
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <div class="dialog-header">
-      <div><span class="eyebrow">STREAM SETTINGS</span><h2 id="settingsTitle">Playback & appearance</h2></div>
+      <div><span class="eyebrow">FRAME SETTINGS</span><h2 id="settingsTitle">Playback & appearance</h2></div>
       <button class="icon-button" id="closeSettings" data-icon="close" aria-label="Close settings" title="Close settings"></button>
     </div>
     <div class="dialog-content">
@@ -148,6 +148,6 @@
   <input id="subFile" type="file" accept=".srt,.vtt" aria-label="Subtitle file" hidden>
   <input id="localFileInput" type="file" accept="video/*,.mkv,.mp4,.m4v,.webm,.ogv,.mov,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg,.3gp" aria-label="Local video file" hidden>
   <div id="toast" class="toast" role="status" hidden><span data-icon="check"></span><span id="toastText"></span></div>
-  <script src="./app.js?v=stream4"></script>
+  <script src="./app.js?v=frame1"></script>
 </body>
 </html>
