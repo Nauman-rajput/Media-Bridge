@@ -60,20 +60,15 @@ For subsequent launches, you can run either `setup.bat` or `START_STREAM.bat`. B
 
 ### Linux
 
-Install Node.js 22+, FFmpeg, FFprobe, and yt-dlp using the package manager or installation method appropriate for your distribution.
-
-Then run:
-
-```bash
-chmod +x start_stream.sh
-./start_stream.sh
-```
-
-Alternatively, start the Node.js server directly:
+1. Download or clone this repository.
+2. Run **`setup.sh`** (first-time setup: checks/installs Node.js 22+, FFmpeg, FFprobe, and `yt-dlp`, prepares `config.json`, verifies server files, and starts the app):
 
 ```bash
-node server.js
+chmod +x setup.sh start_stream.sh
+./setup.sh
 ```
+
+For subsequent launches, run `./setup.sh`, `./start_stream.sh`, or `node server.js`.
 
 Open **http://localhost:8010**.
 
@@ -116,6 +111,7 @@ Keep private configuration and credentials out of version control. Use `config.e
 ├── abr.js              # Adaptive bitrate logic
 ├── START_STREAM.bat    # Windows launcher
 ├── setup.bat           # Windows first-time setup & launcher
+├── setup.sh            # Linux/macOS first-time setup & launcher
 ├── start_stream.sh     # Linux launcher
 ├── Dockerfile          # Container build configuration
 ├── render.yaml         # Deployment configuration
