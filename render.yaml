@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: frame-stream-player
+    name: media-bridge
     runtime: docker
     plan: free
     healthCheckPath: /api/status
