@@ -1,7 +1,18 @@
 {
-  "name": "frame-media-player",
+  "name": "media-bridge",
   "private": true,
   "version": "1.0.0",
+  "description": "A self-hosted media hub for local video playback, direct links, and online streams.",
+  "keywords": [
+    "media-player",
+    "video-player",
+    "self-hosted",
+    "video-streaming",
+    "hls",
+    "m3u8",
+    "ffmpeg",
+    "nodejs"
+  ],
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
