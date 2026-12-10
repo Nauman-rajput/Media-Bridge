@@ -51,13 +51,12 @@ The project is designed to run on your own computer. It does not require a front
 
 ### Windows
 
-1. Install [Node.js 22+](https://nodejs.org/).
-2. Download or clone this repository.
-3. Run `START_STREAM.bat`.
-4. Wait for the server to start.
-5. Open **http://localhost:8010** in your browser.
+1. Download or clone this repository.
+2. Double-click **`setup.bat`** (first-time setup: checks/installs Node.js 22+, extracts bundled FFmpeg tools, downloads `yt-dlp.exe` if missing, configures `config.json` paths, verifies server files, and starts the app).
+3. Wait for the server to start.
+4. Open **http://localhost:8010** in your browser.
 
-The launcher prepares `config.json` from `config.example.json` when no configuration file exists, then starts the server.
+For subsequent launches, you can run either `setup.bat` or `START_STREAM.bat`. Both automatically keep `config.json` and the bundled FFmpeg tools ready.
 
 ### Linux
 
@@ -116,6 +115,7 @@ Keep private configuration and credentials out of version control. Use `config.e
 ├── remote-stream.js    # Remote stream handling
 ├── abr.js              # Adaptive bitrate logic
 ├── START_STREAM.bat    # Windows launcher
+├── setup.bat           # Windows first-time setup & launcher
 ├── start_stream.sh     # Linux launcher
 ├── Dockerfile          # Container build configuration
 ├── render.yaml         # Deployment configuration
