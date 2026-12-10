@@ -47,34 +47,78 @@ The project is designed to run on your own computer. It does not require a front
 
 > The Windows launcher can extract the bundled FFmpeg archives and prepare the local configuration automatically.
 
-## Getting Started
+## Installation & Quick Start
 
-### Windows
+### 1. Clone the Repository
 
-1. Download or clone this repository.
-2. Double-click **`setup.bat`** (first-time setup: checks/installs Node.js 22+, extracts bundled FFmpeg tools, downloads `yt-dlp.exe` if missing, configures `config.json` paths, verifies server files, and starts the app).
-3. Wait for the server to start.
-4. Open **http://localhost:8010** in your browser.
+```bash
+git clone https://github.com/Nauman-rajput/Media-Bridge.git
+cd Media-Bridge
+```
 
-For subsequent launches, you can run either `setup.bat` or `START_STREAM.bat`. Both automatically keep `config.json` and the bundled FFmpeg tools ready.
+*(Or download the repository ZIP from GitHub and extract it.)*
 
-### Linux
+> No `npm install` is required — Media Bridge uses Node.js built-in modules only.
 
-1. Download or clone this repository.
-2. Run **`setup.sh`** (first-time setup: checks/installs Node.js 22+, FFmpeg, FFprobe, and `yt-dlp`, prepares `config.json`, verifies server files, and starts the app):
+### 2. Windows (One-Click Setup)
+
+Run **`setup.bat`** from Command Prompt, PowerShell, or by double-clicking it in File Explorer:
+
+```cmd
+setup.bat
+```
+
+On first run, `setup.bat` automatically:
+1. Checks for **Node.js 22+** (and installs `OpenJS.NodeJS.LTS` via `winget` if missing).
+2. Extracts the bundled FFmpeg tools (`ffmpeg/ffmpeg.zip`, `ffmpeg/ffprobe.zip`, `ffmpeg/ffplay.zip`) into `ffmpeg/`.
+3. Ensures `ffmpeg/yt-dlp.exe` is present (downloads it automatically if missing).
+4. Creates `config.json` from `config.example.json` with your resolved `toolsFolder` path.
+5. Verifies server files and starts Media Bridge at **http://localhost:8010**.
+
+For subsequent launches, run either `setup.bat` or `START_STREAM.bat`.
+
+### 3. Linux / macOS (One-Command Setup)
+
+Make the scripts executable and run **`setup.sh`**:
 
 ```bash
 chmod +x setup.sh start_stream.sh
 ./setup.sh
 ```
 
+On first run, `setup.sh` automatically:
+1. Checks for **Node.js 22+** (and attempts installation via your system package manager if missing).
+2. Installs `ffmpeg` and `ffprobe` if not already installed.
+3. Downloads the latest `yt-dlp` binary into `ffmpeg/yt-dlp` if not found in `PATH`.
+4. Prepares `config.json` (or updates `config.linux.json`), verifies server files, and starts Media Bridge at **http://localhost:8010**.
+
 For subsequent launches, run `./setup.sh`, `./start_stream.sh`, or `node server.js`.
 
-Open **http://localhost:8010**.
+### 4. Manual Launch (If Dependencies Are Already Installed)
 
-### Docker
+If Node.js 22+, FFmpeg, FFprobe, and yt-dlp are already installed on your `PATH`:
 
-A `Dockerfile` and `render.yaml` are included for container-based deployment. Review the deployment configuration and set the required environment variables for your environment before exposing the service publicly.
+```bash
+cp config.example.json config.json
+npm start
+```
+
+Then open **http://localhost:8010** in your browser.
+
+### 5. Docker
+
+Build and run the containerized server (includes Node.js 22, FFmpeg, and yt-dlp):
+
+```bash
+docker build -t media-bridge .
+docker run --rm -p 8010:8010 -e PUBLIC_SERVER=1 -e PORT=8010 media-bridge
+```
+
+Review [SECURITY.md](SECURITY.md) before exposing the server publicly.
+
+### 6. Browser-Only Mode (No Installation)
+
+You can also open the **[Live Web Demo](https://nauman-rajput.github.io/Media-Bridge/)** directly in your browser to play local video files and direct `.mp4` / `.webm` links without running a server (YouTube, webpage embeds, M3U8, and FFmpeg transcoding require the local/Docker Node.js server).
 
 ## Configuration
 
