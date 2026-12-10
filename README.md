@@ -12,7 +12,7 @@
 [![CI](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/codeql.yml/badge.svg)](https://github.com/Nauman-rajput/Media-Bridge/actions/workflows/codeql.yml)
 
-[Repository](https://github.com/Nauman-rajput/Media-Bridge) · [Live Web Demo](https://nauman-rajput.github.io/Media-Bridge/) · [Issues](https://github.com/Nauman-rajput/Media-Bridge/issues) · [Security](SECURITY.md)
+[Repository](https://github.com/Nauman-rajput/Media-Bridge) · [Releases](https://github.com/Nauman-rajput/Media-Bridge/releases) · [Live Web Demo](https://nauman-rajput.github.io/Media-Bridge/) · [Issues](https://github.com/Nauman-rajput/Media-Bridge/issues) · [Security](SECURITY.md)
 
 </div>
 
