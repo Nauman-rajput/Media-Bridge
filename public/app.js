@@ -404,7 +404,7 @@ const isServerStream = () => !isAbrMode() && (!current?.directPlayable || active
 const duration = () => {
   if (!current || current.isLive) return 0;
   const mediaDur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
-  return isServerStream() ? (current.duration || mediaDur) : (mediaDur || current.duration || 0);
+  return (isServerStream() || isAbrMode()) ? (current.duration || mediaDur) : (mediaDur || current.duration || 0);
 };
 const position = () => pendingSeek !== null ? pendingSeek : (video.currentTime || 0) + base;
 
@@ -682,7 +682,8 @@ function safeMediaUrl(raw) {
 function source(at = 0, autoplay = true) {
   if (!current) return;
   at = Math.max(0, Math.round((Number(at) || 0) * 10) / 10);
-  if (duration() && at >= duration() - .05) at = 0;
+  const totalDur = duration();
+  if (totalDur && at >= totalDur - .05) at = 0;
   clearTimeout(autoStallTimer);
   autoStallTimer = null;
   clearTimeout(autoStallConfirmTimer);
@@ -884,11 +885,13 @@ function seek(to) {
       pendingSeek = null;
       state.pendingSeekTarget = null;
       video.currentTime = to;
-      if (range[1] - to < ABR_TARGET_BUFFER) {
+      if (range[1] - to < ABR_TARGET_BUFFER && state.mediaSource?.readyState === 'open') {
         state.nextSeg = Math.max(0, Math.floor(range[1] / ABR_SEG_LEN));
         state.eof = false;
         pumpAbr(state);
       }
+    } else if (!state.mediaSource || state.mediaSource.readyState !== 'open') {
+      startAbrPlayback(to, !video.paused);
     } else {
       state.epoch++;
       state.abortCtrl?.abort();
@@ -915,7 +918,7 @@ function replayCurrent() {
   if (!current) return;
   $('replayOverlay').hidden = true;
   $('playerError').hidden = true;
-  if (isServerStream() && !current.isLive) {
+  if ((isServerStream() || isAbrMode() || abrState) && !current.isLive) {
     source(0, true);
   } else {
     seek(0);
