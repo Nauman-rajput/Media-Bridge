@@ -78,6 +78,7 @@ function validateConfig(input = {}) {
     logRequests: true,
     lanAccess: false,
     publicServer: false,
+    corsOrigin: '',
     lanPin: '',
     maxCompatibleStreams: 4,
     ...input,
@@ -585,9 +586,26 @@ function createStreamServer(input = {}, options = {}) {
     return runFfmpegStream(req, res, args, entry.title, entry.isLive ? 0 : start);
   }
 
+  const corsOrigins = config.publicServer
+    ? String(config.corsOrigin || 'https://nauman-rajput.github.io').split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+
   const handler = async (req, res) => {
     securityHeaders(res);
     logRequest(req, res);
+    const reqOrigin = req.headers.origin || '';
+    const corsAllowed = config.publicServer && !!reqOrigin && corsOrigins.includes(reqOrigin);
+    if (corsAllowed) {
+      res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-STREAM-ACTION, X-STREAM-PIN, Range');
+      res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Accept-Ranges, X-ABR-Segment, X-ABR-Quality, X-ABR-Producer-Start, X-ABR-Has-Init, X-ABR-Mime, X-ABR-EOF');
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, { 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+    }
     const isResolve = req.method === 'POST' && req.url === '/api/resolve';
     if (!['GET', 'HEAD'].includes(req.method) && !isResolve) {
       return json(res, 405, { error: 'Method not allowed.' }, { Allow: 'GET, HEAD' });
@@ -603,10 +621,10 @@ function createStreamServer(input = {}, options = {}) {
       return json(res, 403, { error: 'This connection is outside the permitted local network.' });
     }
     const allowedOrigins = config.publicServer
-      ? [`http://${req.headers.host}`, `https://${req.headers.host}`]
+      ? [`http://${req.headers.host}`, `https://${req.headers.host}`, ...corsOrigins]
       : [`http://${req.headers.host}`];
-    if (req.headers.origin && !allowedOrigins.includes(req.headers.origin)) return json(res, 403, { error: 'Origin rejected.' });
-    if (req.headers['sec-fetch-site'] === 'cross-site') return json(res, 403, { error: 'Cross-site access rejected.' });
+    if (reqOrigin && !allowedOrigins.includes(reqOrigin)) return json(res, 403, { error: 'Origin rejected.' });
+    if (req.headers['sec-fetch-site'] === 'cross-site' && !corsAllowed) return json(res, 403, { error: 'Cross-site access rejected.' });
 
     try {
       const url = new URL(req.url, 'http://' + req.headers.host);
@@ -788,6 +806,7 @@ if (require.main === module) {
     );
     const config = fs.existsSync(source) ? JSON.parse(fs.readFileSync(source, 'utf8')) : {};
     if (process.env.PUBLIC_SERVER === '1') config.publicServer = true;
+    if (process.env.CORS_ORIGIN) config.corsOrigin = process.env.CORS_ORIGIN;
     if (process.env.PORT) config.port = Number(process.env.PORT);
     createStreamServer(config).start({ openBrowser: !process.argv.includes('--no-open') }).catch(error => {
       console.error('[ERROR] ' + error.message);

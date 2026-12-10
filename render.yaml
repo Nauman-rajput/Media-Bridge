@@ -3,8 +3,11 @@ services:
     name: frame-stream-player
     runtime: docker
     plan: free
+    healthCheckPath: /api/status
     envVars:
       - key: PUBLIC_SERVER
         value: "1"
       - key: PORT
         value: "8010"
+      - key: CORS_ORIGIN
+        value: "https://nauman-rajput.github.io"
