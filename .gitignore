@@ -1,6 +1,9 @@
 node_modules/
 config.json
 config.linux.json
+ffmpeg/ffmpeg.exe
+ffmpeg/ffprobe.exe
+ffmpeg/ffplay.exe
 *.tmp
 .DS_Store
 Thumbs.db

@@ -2,6 +2,11 @@
 setlocal
 cd /d "%~dp0"
 title STREAM - Open Video Streamer
+if not exist "%~dp0config.json" if exist "%~dp0config.example.json" copy /y "%~dp0config.example.json" "%~dp0config.json" >nul
+if not exist "%~dp0ffmpeg\ffmpeg.exe" if exist "%~dp0ffmpeg\ffmpeg.zip" (
+  echo Extracting bundled FFmpeg tools...
+  powershell -NoProfile -Command "Get-ChildItem '%~dp0ffmpeg\*.zip' | ForEach-Object { Expand-Archive -Path $_.FullName -DestinationPath '%~dp0ffmpeg' -Force }"
+)
 where node >nul 2>&1
 if errorlevel 1 goto missing_node
 node -e "if(Number(process.versions.node.split('.')[0])<22){console.error('STREAM requires Node.js 22 or newer.');process.exit(1)}"

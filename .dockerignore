@@ -1,0 +1,9 @@
+.git
+ffmpeg
+tests
+qa-evidence
+*.bat
+*.sh
+*.md
+config*.json
+render.yaml
