@@ -1,6 +1,6 @@
 'use strict';
 
-// FRAME Stream — Standalone online link streaming server (Node 22+, built-in modules only).
+// Media Bridge — Self-hosted local media and online streaming server (Node 22+, built-in modules only).
 const http = require('node:http');
 const fs = require('node:fs');
 const fsp = fs.promises;
@@ -99,11 +99,11 @@ function validateConfig(input = {}) {
 function pinPage() {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1018">
-<title>Unlock STREAM</title><style>
+<title>Unlock Media Bridge</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0b1018;color:#f1f4f9;font:16px system-ui;padding:24px}
 main{width:min(100%,400px);background:#192334;border:1px solid #3b475b;border-radius:24px;padding:32px}b{display:inline-grid;place-items:center;background:#edb877;color:#17130e;width:48px;height:48px;border-radius:12px;font:32px Georgia}
 h1{font:28px Georgia}p{color:#b9c3d4;line-height:1.6}label{display:block;margin:24px 0 8px}input,button{width:100%;height:48px;border-radius:12px;font:inherit}input{border:1px solid #64748b;background:#0b1018;color:#fff;padding:12px}button{border:0;background:#edb877;color:#17130e;font-weight:650;margin-top:16px;cursor:pointer}input:focus-visible,button:focus-visible{outline:3px solid #edb877;outline-offset:4px}#message{min-height:48px;font-size:14px;color:#ffcbad}.note{font-size:13px}
-</style></head><body><main><b aria-hidden="true">S</b><h1>Stream anywhere.</h1><p>Enter the PIN configured on your computer to stream online video links.</p><form id="unlock"><label for="pin">Access PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" autocomplete="off" required autofocus><button>Unlock stream player</button></form><p id="message" role="status"></p><p class="note">Trusted home Wi-Fi only. This connection uses plain HTTP.</p></main><script>
+</style></head><body><main><b aria-hidden="true">M</b><h1>Media Bridge</h1><p>Enter the PIN configured on your computer to access your Media Bridge server.</p><form id="unlock"><label for="pin">Access PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4,}" minlength="4" autocomplete="off" required autofocus><button>Unlock Media Bridge</button></form><p id="message" role="status"></p><p class="note">Trusted home Wi-Fi only. This connection uses plain HTTP.</p></main><script>
 document.getElementById('unlock').addEventListener('submit',async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button'),message=document.getElementById('message');button.disabled=true;try{const response=await fetch('/auth',{method:'GET',headers:{'X-STREAM-PIN':document.getElementById('pin').value},cache:'no-store'});const result=await response.json();if(response.ok){location.replace('/');return;}message.textContent=result.error||'Could not unlock.';}catch{message.textContent='Cannot reach the computer. Check your Wi-Fi and try again.';}finally{document.getElementById('pin').value='';button.disabled=false;}});
 </script></body></html>`;
 }
