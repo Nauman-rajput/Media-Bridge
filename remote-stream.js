@@ -136,22 +136,27 @@ async function readTextLimited(stream, maxBytes = 1536 * 1024) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
+const HTML_DECODE_MAP = {
+  '&amp;': '&',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&lt;': '<',
+  '&gt;': '>',
+  '\\/': '/',
+  '\\u002f': '/',
+  '\\u002F': '/',
+  '\\u0026': '&',
+};
+
 function decodeHtmlAttr(value) {
   return String(value || '')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\\\//g, '/')
-    .replace(/\\u002[fF]/g, '/')
-    .replace(/\\u0026/g, '&')
+    .replace(/&(amp|quot|#39|lt|gt);|\\(?:\/|u002[fF]|u0026)/g, token => HTML_DECODE_MAP[token] || token)
     .trim();
 }
 
 function resolveCandidateUrl(raw, baseUrl) {
   const clean = decodeHtmlAttr(raw);
-  if (!clean || clean.startsWith('blob:') || clean.startsWith('data:') || clean.startsWith('javascript:')) return null;
+  if (!clean) return null;
   try {
     const resolved = new URL(clean, baseUrl);
     return ['http:', 'https:'].includes(resolved.protocol) ? resolved.toString() : null;

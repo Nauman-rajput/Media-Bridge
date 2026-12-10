@@ -1,4 +1,4 @@
-name: Deploy STREAM to GitHub Pages
+name: Deploy Media Bridge to GitHub Pages
 
 on:
   push:

@@ -767,7 +767,7 @@ function createStreamServer(input = {}, options = {}) {
         server.removeListener('error', onError);
         const actualPort = server.address().port;
         const url = `http://localhost:${actualPort}`;
-        log('SERVER', `STREAM — ${url} | LAN ${config.lanAccess ? 'on' : 'off'} | active slots ${maxStreams}`);
+        log('SERVER', `Media Bridge — ${url} | LAN ${config.lanAccess ? 'on' : 'off'} | active slots ${maxStreams}`);
         if (config.lanAccess) {
           let interfaces = {};
           try { interfaces = (options.networkInterfaces || os.networkInterfaces)(); }

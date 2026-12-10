@@ -650,6 +650,16 @@ function startAbrPlayback(at = 0, autoplay = true) {
   });
 }
 
+function safeMediaUrl(raw) {
+  if (!raw) return '';
+  try {
+    const parsed = new URL(String(raw), location.href);
+    return ['http:', 'https:', 'blob:'].includes(parsed.protocol) ? parsed.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function source(at = 0, autoplay = true) {
   if (!current) return;
   at = Math.max(0, Math.round((Number(at) || 0) * 10) / 10);
@@ -672,11 +682,12 @@ function source(at = 0, autoplay = true) {
   $('playerError').hidden = true;
   syncQualityLabels();
   video.crossOrigin = (!current.directSrc && apiBase) ? 'anonymous' : null;
-  video.src = current.directSrc
-    ? current.directSrc
+  const resolvedSrc = current.directSrc
+    ? safeMediaUrl(current.directSrc)
     : (streamMode
       ? apiBase + '/api/stream/' + current.id + '?t=' + at + '&q=' + q
       : apiBase + '/api/media/' + current.id);
+  video.src = resolvedSrc;
   video.load();
   attachSubs();
   video.playbackRate = Number(speedControl.value);
@@ -772,8 +783,10 @@ async function streamUrl(raw) {
       toast('YouTube / webpage / M3U8 links need the Stream Node.js + yt-dlp + FFmpeg server. Direct .mp4/.webm links & local files work here.');
       return;
     }
+    const safeUrl = safeMediaUrl(parsed.toString());
+    if (!safeUrl) { toast('Enter a valid http/https direct video URL.'); return; }
     const name = decodeURIComponent(parsed.pathname.split('/').pop() || parsed.hostname);
-    playDirectClientMedia({ title: name, sourceUrl: parsed.toString(), host: parsed.hostname, directSrc: parsed.toString(), addToRecent: true });
+    playDirectClientMedia({ title: name, sourceUrl: safeUrl, host: parsed.hostname, directSrc: safeUrl, addToRecent: true });
     return;
   }
   resolving = true;
@@ -1036,7 +1049,7 @@ video.addEventListener('error', () => {
   showControls();
 $('retryCompat').hidden = staticMode || !!current?.directSrc || activeQuality() !== 'original';
   $('errorText').textContent = (staticMode || current?.directSrc)
-    ? 'This browser cannot play this link or codec directly (CORS or unsupported codec). For YouTube/M3U8/FFmpeg transcoding, run the Stream Node.js backend.'
+    ? 'This browser cannot play this link or codec directly (CORS or unsupported codec). For YouTube/M3U8/FFmpeg transcoding, run the Media Bridge Node.js backend.'
     : (activeQuality() !== 'original'
       ? 'Stream failed to start. Check the link or try another quality.'
       : 'This stream could not play directly. Try 720p compatible stream.');
@@ -1316,7 +1329,15 @@ renderRecent();
     $('lanStatus').title = 'Browser mode plays direct .mp4/.webm URLs and local files. Run server.js locally for YouTube, M3U8, and FFmpeg transcoding.';
     const welcomeP = document.querySelector('#welcome p');
     if (welcomeP) {
-      welcomeP.innerHTML = 'Play direct <strong>.mp4 / .webm</strong> links or open a local video file right in your browser.<br>YouTube, M3U8 &amp; FFmpeg transcoding require the Node.js + yt-dlp backend.';
+      const strong = document.createElement('strong');
+      strong.textContent = '.mp4 / .webm';
+      welcomeP.replaceChildren(
+        document.createTextNode('Play direct '),
+        strong,
+        document.createTextNode(' links or open a local video file right in your browser.'),
+        document.createElement('br'),
+        document.createTextNode('YouTube, M3U8 & FFmpeg transcoding require the Node.js + yt-dlp backend.')
+      );
     }
   }
 })();

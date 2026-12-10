@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# STREAM - Open Video Streamer (Linux / Ubuntu)
+# Media Bridge - Local Media Hub (Linux / Ubuntu)
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 if ! command -v node >/dev/null 2>&1; then
-    echo "[ERROR] Node.js is not installed! STREAM requires Node.js 22 or newer."
+    echo "[ERROR] Node.js is not installed! Media Bridge requires Node.js 22 or newer."
     exit 1
 fi
 
 NODE_MAJOR=$(node -e "console.log(process.versions.node.split('.')[0])")
 if [ "$NODE_MAJOR" -lt 22 ]; then
-    echo "[ERROR] Node.js version is too old: v$(node -v). STREAM requires Node.js 22 or newer."
+    echo "[ERROR] Node.js version is too old: v$(node -v). Media Bridge requires Node.js 22 or newer."
     exit 1
 fi
 
@@ -51,7 +51,7 @@ try {
   const port = Number(process.env.PORT || config.port || 8010);
   const lan = getLanAddresses();
   console.log('========================================');
-  console.log('      STREAM - Open Video Streamer');
+  console.log('      Media Bridge - Local Media Hub');
   console.log('========================================');
   if (config.lanAccess) {
     console.log('LAN access: ON');
