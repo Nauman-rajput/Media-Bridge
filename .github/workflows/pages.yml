@@ -3,6 +3,9 @@ name: Deploy Media Bridge to GitHub Pages
 on:
   push:
     branches: ["main"]
+    paths:
+      - "public/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
