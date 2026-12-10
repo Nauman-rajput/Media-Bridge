@@ -44,6 +44,7 @@
   --shadow2: 0 20px 50px rgb(15 23 42 / .14);
 }
 * { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
 body {
   margin: 0; min-height: 100svh; background: var(--bg); color: var(--ink);
   font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
@@ -187,14 +188,14 @@ main { max-width: 1180px; margin: 0 auto; padding: var(--s4) var(--s6) var(--s8)
 .recent-section { margin-top: var(--s6); }
 .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s3); }
 .section-heading h2 { margin: 0; font-size: var(--t20); font-weight: 600; }
-.recent-list { display: grid; gap: var(--s2); }
+.recent-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
 .recent-item {
   display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
   padding: var(--s3) var(--s4); border: 1px solid var(--border); border-radius: var(--r2);
-  background: var(--panel); text-align: left; width: 100%;
+  background: var(--panel); text-align: left; width: 100%; min-width: 0; max-width: 100%; overflow: hidden;
 }
 .recent-item:hover { background: var(--panel-raised); border-color: var(--gold); }
-.recent-meta { min-width: 0; flex: 1; }
+.recent-meta { min-width: 0; flex: 1; overflow: hidden; }
 .recent-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recent-url { font-size: var(--t12); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -214,6 +215,7 @@ dialog::backdrop { background: rgb(5 9 16 / .48); backdrop-filter: blur(3px); }
 .setting small { display: block; font-size: var(--t12); color: var(--muted); }
 .setting .range { width: 140px; }
 .setting .dropdown-trigger { min-width: 132px; background: var(--panel); color: var(--ink); border-color: var(--border); }
+.setting .dropdown-menu { bottom: auto; top: calc(100% + 8px); }
 .switch {
   appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 24px;
   border: 1px solid var(--border); background: var(--panel-raised); cursor: pointer; position: relative;
@@ -234,14 +236,28 @@ footer { margin-top: var(--s8); text-align: center; font-size: var(--t12); color
 
 @media (max-width: 700px) {
   main { padding: var(--s3) var(--s3) var(--s6); }
-  .topbar { top: var(--s2); padding: var(--s2) var(--s3); }
-  .desktop-control, .volume-group { display: none; }
-  .stream-bar { flex-wrap: wrap; padding: var(--s2); }
+  .topbar { top: var(--s2); padding: var(--s2) var(--s3); gap: var(--s2); }
+  .brand { min-width: 0; gap: var(--s2); }
+  .brand-logo, .brand-mark { width: 34px; height: 34px; font-size: 20px; }
+  .brand-name { white-space: nowrap; font-size: var(--t13); }
+  .brand-name small { display: none; }
+  .lan-status { padding: 4px 8px; font-size: 11px; }
+  .header-actions { gap: 2px; }
+  .header-actions .icon-button { width: 36px; height: 36px; min-height: 36px; }
+  .desktop-control, .volume-group, .codec-chip { display: none; }
+  .stream-bar { flex-wrap: wrap; padding: var(--s2); gap: var(--s2); }
   .stream-bar > svg { display: none; }
-  .stream-bar input { width: 100%; min-height: 44px; padding: var(--s2); }
-  .stream-bar .button { flex: 1; min-height: 44px; }
-  .deck { padding: var(--s2) var(--s3) var(--s3); }
-  .now-row { padding: var(--s3); }
+  .stream-bar input { flex: 1 0 100%; width: 100%; min-height: 44px; padding: var(--s2); }
+  .stream-bar .button { flex: 1; min-height: 42px; padding: 0 var(--s2); font-size: var(--t13); }
+  .screen { aspect-ratio: 16 / 10; min-height: 220px; max-height: 62svh; }
+  .theater.is-idle .screen { aspect-ratio: auto; min-height: 240px; max-height: none; padding-top: 56px; }
+  .welcome { padding: var(--s4); }
+  .now-row { padding: var(--s2) var(--s3); gap: var(--s2); }
+  .now-row .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loading-overlay { padding: var(--s3) var(--s4); font-size: var(--t13); gap: var(--s2); z-index: 4; margin-bottom: 44px; }
+  .deck { padding: var(--s2) var(--s3) var(--s2); }
+  .timeline { gap: var(--s2); }
+  .time { min-width: 34px; font-size: 11px; }
   .icon-button, .dropdown-trigger { min-height: 44px; }
   .view-controls .dropdown-trigger { border-color: transparent; background: transparent; padding: 0 var(--s2); }
 }
