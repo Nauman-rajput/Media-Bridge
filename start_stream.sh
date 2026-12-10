@@ -20,7 +20,28 @@ CONFIG_PATH="${STREAM_CONFIG_PATH:-$SCRIPT_DIR/config.linux.json}"
 if [ ! -f "$CONFIG_PATH" ]; then
     CONFIG_PATH="$SCRIPT_DIR/config.json"
 fi
+if [ ! -f "$CONFIG_PATH" ] && [ -f "$SCRIPT_DIR/config.example.json" ]; then
+    cp "$SCRIPT_DIR/config.example.json" "$SCRIPT_DIR/config.json"
+    CONFIG_PATH="$SCRIPT_DIR/config.json"
+fi
 export STREAM_CONFIG_PATH="$CONFIG_PATH"
+
+case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*)
+        if [ ! -f "$SCRIPT_DIR/ffmpeg/ffmpeg.exe" ] && [ -f "$SCRIPT_DIR/ffmpeg/ffmpeg.zip" ]; then
+            echo "Extracting bundled FFmpeg tools..."
+            powershell.exe -NoProfile -Command "Get-ChildItem '$SCRIPT_DIR/ffmpeg/*.zip' | ForEach-Object { Expand-Archive -Path \$_.FullName -DestinationPath '$SCRIPT_DIR/ffmpeg' -Force }"
+        fi
+        ;;
+    *)
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+            echo "[WARN] ffmpeg not found in PATH. Install it (e.g. sudo apt install ffmpeg yt-dlp or brew install ffmpeg yt-dlp)."
+        fi
+        if ! command -v yt-dlp >/dev/null 2>&1; then
+            echo "[WARN] yt-dlp not found in PATH. Install it for YouTube/site extraction."
+        fi
+        ;;
+esac
 
 node -e "
 try {
