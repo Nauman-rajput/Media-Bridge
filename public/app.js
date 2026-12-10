@@ -69,7 +69,6 @@ function toast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3200);
 }
-const CLOUD_BACKEND_URL = 'https://frame-stream-player.onrender.com';
 let apiBase = '';
 async function api(url, options = {}) {
   const target = /^https?:\/\//i.test(url) ? url : (apiBase + url);
@@ -1300,45 +1299,24 @@ document.body.addEventListener('drop', event => {
 applyPreferences();
 renderRecent();
 (async () => {
-  const applyServerStatus = (status, baseUrl) => {
-    apiBase = baseUrl;
-    staticMode = false;
-    if (status.abrSegmentDuration > 0) ABR_SEG_LEN = Number(status.abrSegmentDuration);
-    $('lanStatus').textContent = status.publicServer ? 'Cloud server · ready' : (status.lanAccess ? 'LAN: on' : 'LAN: off');
-    $('lanStatus').title = status.publicServer ? 'Connected to Node.js + yt-dlp + FFmpeg cloud server' : (status.lanAccess ? 'PIN-protected LAN access enabled' : 'Local computer only');
-    const welcomeP = document.querySelector('#welcome p');
-    if (welcomeP) {
-      welcomeP.innerHTML = 'Supports direct MP4/WebM/MKV links, HLS/M3U8 streams, and open video sites.<br>Switch quality anytime to match your Wi-Fi speed.';
-    }
-  };
   try {
     const res = await fetch('/api/status', { cache: 'no-store' });
     const ct = res.headers.get('content-type') || '';
     if (res.status === 401) return;
     if (!res.ok || !ct.includes('application/json')) throw new Error('Static host');
-    applyServerStatus(await res.json(), '');
+    const status = await res.json();
+    apiBase = '';
+    staticMode = false;
+    if (status.abrSegmentDuration > 0) ABR_SEG_LEN = Number(status.abrSegmentDuration);
+    $('lanStatus').textContent = status.publicServer ? 'Cloud server · ready' : (status.lanAccess ? 'LAN: on' : 'LAN: off');
+    $('lanStatus').title = status.publicServer ? 'Connected to Node.js + yt-dlp + FFmpeg server' : (status.lanAccess ? 'PIN-protected LAN access enabled' : 'Local computer only');
   } catch {
     staticMode = true;
-    $('lanStatus').textContent = 'Waking cloud server…';
-    $('lanStatus').title = 'Connecting to cloud Node.js + yt-dlp + FFmpeg backend. Direct .mp4/.webm links & local files work immediately.';
+    $('lanStatus').textContent = 'Static web · direct URLs & files';
+    $('lanStatus').title = 'Browser mode plays direct .mp4/.webm URLs and local files. Run server.js locally for YouTube, M3U8, and FFmpeg transcoding.';
     const welcomeP = document.querySelector('#welcome p');
     if (welcomeP) {
-      welcomeP.innerHTML = 'Connecting to the cloud streaming server…<br>Direct <strong>.mp4 / .webm</strong> links and local files work immediately.';
-    }
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 50000);
-      const cloudRes = await fetch(CLOUD_BACKEND_URL + '/api/status', { cache: 'no-store', signal: ctrl.signal });
-      clearTimeout(timer);
-      const cloudCt = cloudRes.headers.get('content-type') || '';
-      if (!cloudRes.ok || !cloudCt.includes('application/json')) throw new Error('Cloud server unavailable');
-      applyServerStatus(await cloudRes.json(), CLOUD_BACKEND_URL);
-    } catch {
-      $('lanStatus').textContent = 'Static web · direct URLs & files';
-      $('lanStatus').title = 'Browser mode plays direct .mp4/.webm URLs and local files. Cloud backend is offline or sleeping.';
-      if (welcomeP) {
-        welcomeP.innerHTML = 'Play direct <strong>.mp4 / .webm</strong> links or open a local video file right in your browser.<br>YouTube, M3U8 &amp; FFmpeg transcoding require the Node.js + yt-dlp backend.';
-      }
+      welcomeP.innerHTML = 'Play direct <strong>.mp4 / .webm</strong> links or open a local video file right in your browser.<br>YouTube, M3U8 &amp; FFmpeg transcoding require the Node.js + yt-dlp backend.';
     }
   }
 })();
