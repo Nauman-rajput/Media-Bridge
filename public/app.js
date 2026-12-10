@@ -742,7 +742,7 @@ function playDirectClientMedia({ title, sourceUrl, host, directSrc, addToRecent 
   $('duration').textContent = '0:00';
   $('codecChip').textContent = host || 'Browser';
   $('codecChip').hidden = false;
-  document.title = current.title + ' — FRAME Media Player';
+  document.title = current.title + ' — Media Bridge';
   if (addToRecent && sourceUrl) addRecent({ sourceUrl, title: current.title, host });
   source(0);
   $('theater').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
@@ -812,7 +812,7 @@ async function streamUrl(raw) {
     const chip = [current.host, current.height ? current.height + 'p' : '', current.codec ? current.codec.toUpperCase() : ''].filter(Boolean).join(' · ');
     $('codecChip').textContent = chip;
     $('codecChip').hidden = !chip;
-    document.title = current.title + ' — FRAME Media Player';
+    document.title = current.title + ' — Media Bridge';
     addRecent(resolved);
     source(0);
     $('theater').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
@@ -1263,7 +1263,7 @@ $('closeVideo').onclick = () => {
   $('codecChip').hidden = true;
   $('nowLabel').textContent = 'READY TO STREAM';
   $('nowTitle').textContent = 'Paste a link above to start watching';
-  document.title = 'FRAME Media Player';
+  document.title = 'Media Bridge';
 };
 
 document.addEventListener('keydown', event => {
