@@ -812,7 +812,7 @@ async function streamUrl(raw) {
     const chip = [current.host, current.height ? current.height + 'p' : '', current.codec ? current.codec.toUpperCase() : ''].filter(Boolean).join(' · ');
     $('codecChip').textContent = chip;
     $('codecChip').hidden = !chip;
-    document.title = current.title + ' — STREAM';
+    document.title = current.title + ' — FRAME Media Player';
     addRecent(resolved);
     source(0);
     $('theater').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
