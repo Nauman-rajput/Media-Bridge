@@ -594,9 +594,11 @@ function createStreamServer(input = {}, options = {}) {
     securityHeaders(res);
     logRequest(req, res);
     const reqOrigin = req.headers.origin || '';
-    const corsAllowed = config.publicServer && !!reqOrigin && corsOrigins.includes(reqOrigin);
+    const reqReferer = req.headers.referer || '';
+    const refererAllowed = config.publicServer && corsOrigins.some(origin => reqReferer === origin || reqReferer.startsWith(origin + '/'));
+    const corsAllowed = config.publicServer && ((!!reqOrigin && corsOrigins.includes(reqOrigin)) || refererAllowed);
     if (corsAllowed) {
-      res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      res.setHeader('Access-Control-Allow-Origin', reqOrigin || corsOrigins.find(o => reqReferer.startsWith(o)) || corsOrigins[0]);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-STREAM-ACTION, X-STREAM-PIN, Range');
@@ -780,7 +782,7 @@ function createStreamServer(input = {}, options = {}) {
           }
         }
         log('SERVER', 'Keep this window open. Press Ctrl+C to stop.');
-        for (const name of ['ffmpeg', 'yt-dlp']) execFile(tool(name), ['--version'], { timeout: 5000, windowsHide: true }, (error, out) => {
+        for (const name of ['ffmpeg', 'yt-dlp']) execFile(tool(name), [name === 'ffmpeg' ? '-version' : '--version'], { timeout: 10000, windowsHide: true }, (error, out) => {
           log(error ? 'WARN' : 'TOOLS', error ? `${name} unavailable: ${tool(name)}` : `${name}: ${String(out).trim().split('\n')[0]}`);
         });
         if (openBrowser) {

@@ -672,6 +672,7 @@ function source(at = 0, autoplay = true) {
   $('busyText').textContent = streamMode ? 'Buffering stream…' : 'Loading video…';
   $('playerError').hidden = true;
   syncQualityLabels();
+  video.crossOrigin = (!current.directSrc && apiBase) ? 'anonymous' : null;
   video.src = current.directSrc
     ? current.directSrc
     : (streamMode
