@@ -368,7 +368,7 @@ function applyAutoQuality(next, reason, isStepDown) {
 function setQuality(next, reload = true) {
   const valid = QUALITY_OPTIONS.some(([v]) => v === String(next)) ? String(next) : 'auto';
   const at = current ? (current.isLive ? 0 : position()) : 0;
-  const wasPlaying = !video.paused;
+  const wasPlaying = !video.paused && !video.ended;
   const prevActive = activeQuality();
   const prevAbr = isAbrMode();
   prefs.quality = valid;
@@ -385,6 +385,7 @@ function setQuality(next, reload = true) {
       toast(valid === 'auto' ? 'ABR: Auto (' + label + ')' : 'Quality: ' + label + ' (seamless)');
     } else {
       source(at, wasPlaying);
+      syncSeekInput();
       const label = nextActive === 'original' ? 'Original' : nextActive + 'p';
       toast(valid === 'auto' ? 'Quality: Auto (' + label + ')' : 'Quality: ' + label);
     }
@@ -405,7 +406,7 @@ const duration = () => {
   const mediaDur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
   return isServerStream() ? (current.duration || mediaDur) : (mediaDur || current.duration || 0);
 };
-const position = () => (video.currentTime || 0) + base;
+const position = () => pendingSeek !== null ? pendingSeek : (video.currentTime || 0) + base;
 
 function teardownAbr() {
   if (!abrState) return;
@@ -576,16 +577,28 @@ function switchAbrQualitySeamless() {
   if (!state || state.aborted) return;
   const nowPos = position();
   const range = bufferedRangeAt(nowPos);
-  const cutoff = range
-    ? Math.min(Math.ceil((nowPos + 2.5) / ABR_SEG_LEN) * ABR_SEG_LEN, Math.ceil(range[1] / ABR_SEG_LEN) * ABR_SEG_LEN)
-    : Math.floor(nowPos / ABR_SEG_LEN) * ABR_SEG_LEN;
+  const nextBoundary = (Math.floor(nowPos / ABR_SEG_LEN) + 1) * ABR_SEG_LEN;
+  let targetSeg;
+  let needSeek = false;
+  if (range && range[1] >= nextBoundary) {
+    const safeEndSeg = Math.floor(range[1] / ABR_SEG_LEN);
+    targetSeg = Math.min(Math.ceil((nowPos + 2) / ABR_SEG_LEN), safeEndSeg);
+  } else {
+    targetSeg = Math.max(0, Math.floor(nowPos / ABR_SEG_LEN));
+    needSeek = true;
+  }
+  const cutoff = targetSeg * ABR_SEG_LEN;
   state.epoch++;
   state.abortCtrl?.abort();
   state.pumping = false;
   state.eof = false;
   state.needInitNext = true;
-  state.nextSeg = Math.max(0, Math.round(cutoff / ABR_SEG_LEN));
+  state.nextSeg = targetSeg;
   state.lastProducerQuality = null;
+  if (needSeek) {
+    state.pendingSeekTarget = nowPos;
+    pendingSeek = nowPos;
+  }
   enqueueSbOp(state, async () => {
     if (!state.sb) return;
     await waitSourceBufferUpdate(state.sb);
@@ -593,6 +606,8 @@ function switchAbrQualitySeamless() {
       state.sb.remove(cutoff, Infinity);
       await waitSourceBufferUpdate(state.sb);
     } catch {}
+    lastBufferedKey = '';
+    updateBuffered();
   }).then(() => {
     if (!state.aborted && state === abrState) pumpAbr(state);
   });
@@ -600,12 +615,17 @@ function switchAbrQualitySeamless() {
 
 function startAbrPlayback(at = 0, autoplay = true) {
   teardownAbr();
+  clearBusy();
+  clearBufferedBar();
   base = 0;
+  pendingAutoplay = false;
   pendingSeek = at > 0 ? at : null;
   $('busy').hidden = false;
   $('busyText').textContent = 'Buffering adaptive stream…';
+  $('replayOverlay').hidden = true;
   $('playerError').hidden = true;
   syncQualityLabels();
+  syncSeekInput();
 
   const ms = new MediaSource();
   const objectUrl = URL.createObjectURL(ms);
@@ -642,7 +662,6 @@ function startAbrPlayback(at = 0, autoplay = true) {
   }, { once: true });
 
   video.src = objectUrl;
-  video.load();
   attachSubs();
   video.playbackRate = Number(speedControl.value);
   if (autoplay) video.play().catch(error => {
@@ -673,14 +692,19 @@ function source(at = 0, autoplay = true) {
   if (isAbrMode()) return startAbrPlayback(at, autoplay);
 
   teardownAbr();
+  clearBusy();
+  clearBufferedBar();
   const q = activeQuality();
   const streamMode = !current.directSrc && isServerStream();
   pendingSeek = at;
+  pendingAutoplay = !streamMode && at > 0 ? !!autoplay : false;
   base = streamMode ? at : 0;
   $('busy').hidden = false;
   $('busyText').textContent = streamMode ? 'Buffering stream…' : 'Loading video…';
+  $('replayOverlay').hidden = true;
   $('playerError').hidden = true;
   syncQualityLabels();
+  syncSeekInput();
   video.crossOrigin = (!current.directSrc && apiBase) ? 'anonymous' : null;
   const resolvedSrc = current.directSrc
     ? safeMediaUrl(current.directSrc)
@@ -688,10 +712,9 @@ function source(at = 0, autoplay = true) {
       ? apiBase + '/api/stream/' + current.id + '?t=' + at + '&q=' + q
       : apiBase + '/api/media/' + current.id);
   video.src = resolvedSrc;
-  video.load();
   attachSubs();
   video.playbackRate = Number(speedControl.value);
-  if (autoplay) video.play().catch(error => {
+  if (autoplay && !pendingAutoplay) video.play().catch(error => {
     if (!['AbortError', 'NotSupportedError'].includes(error.name)) { $('busy').hidden = true; toast('Press play to start playback.'); }
   });
 }
@@ -848,6 +871,7 @@ $('pasteBtn').onclick = async () => {
 
 function seek(to) {
   if (!current || current.isLive) return;
+  $('replayOverlay').hidden = true;
   const total = duration();
   to = Math.max(0, total ? Math.min(to, Math.max(0, total - .2)) : to);
   $('elapsed').textContent = time(to);
@@ -887,12 +911,25 @@ function seek(to) {
   else { pendingSeek = null; video.currentTime = to; }
   showControls();
 }
+function replayCurrent() {
+  if (!current) return;
+  $('replayOverlay').hidden = true;
+  $('playerError').hidden = true;
+  if (isServerStream() && !current.isLive) {
+    source(0, true);
+  } else {
+    seek(0);
+    video.play().catch(() => toast('Could not start playback.'));
+  }
+}
 function togglePlay() {
   if (!current) return $('streamUrl').focus();
+  if (video.ended) { replayCurrent(); return; }
   if (video.paused) video.play().catch(() => toast('Could not start playback.'));
   else video.pause();
 }
 
+$('replayBtn').onclick = replayCurrent;
 $('play').onclick = togglePlay;
 let suppressVideoClick = false;
 video.onclick = () => { if (suppressVideoClick) { suppressVideoClick = false; return; } togglePlay(); };
@@ -906,6 +943,24 @@ function updateLoopUI() {
 }
 $('repeat').onclick = () => { prefs.loop = !prefs.loop; save('prefs', prefs); updateLoopUI(); toast('Loop ' + (prefs.loop ? 'on.' : 'off.')); };
 $('loopSetting').onchange = () => { prefs.loop = $('loopSetting').checked; save('prefs', prefs); updateLoopUI(); };
+
+let busyDelayTimer = null;
+let fullscreenTransitionAt = 0;
+let pendingAutoplay = false;
+function clearBusy() {
+  clearTimeout(busyDelayTimer);
+  busyDelayTimer = null;
+  $('busy').hidden = true;
+}
+function showBusySoon(message = 'Buffering stream…', delay = 220) {
+  if (!current) return;
+  $('busyText').textContent = message;
+  clearTimeout(busyDelayTimer);
+  busyDelayTimer = setTimeout(() => {
+    busyDelayTimer = null;
+    if (current && !video.paused && !video.ended && video.readyState < 3) $('busy').hidden = false;
+  }, delay);
+}
 
 let seekingBar = false;
 function captureDuration() {
@@ -927,8 +982,21 @@ function syncSeekInput() {
 video.addEventListener('loadedmetadata', () => {
   captureDuration();
   if (pendingSeek !== null) {
-    if (!isServerStream() && pendingSeek > 0) { try { video.currentTime = pendingSeek; } catch {} }
-    pendingSeek = null;
+    if (abrState && isAbrMode() && abrState.pendingSeekTarget !== null) {
+      // Keep pendingSeek until appendAbrSegment seeks to the buffered segment.
+    } else if (!isServerStream() && pendingSeek > 0) {
+      const target = pendingSeek;
+      try { video.currentTime = target; } catch {}
+      if (Math.abs((video.currentTime || 0) - target) < 0.35) {
+        pendingSeek = null;
+        if (pendingAutoplay) {
+          pendingAutoplay = false;
+          video.play().catch(() => {});
+        }
+      }
+    } else {
+      pendingSeek = null;
+    }
   }
   video.playbackRate = Number(speedControl.value);
   syncSeekInput();
@@ -938,14 +1006,18 @@ video.addEventListener('durationchange', () => {
   syncSeekInput();
 });
 let lastBufferedKey = '';
+function clearBufferedBar() {
+  lastBufferedKey = '';
+  $('buffered').replaceChildren();
+}
 function updateBuffered() {
   const total = duration();
-  if (!total) { if (lastBufferedKey !== '') { $('buffered').replaceChildren(); lastBufferedKey = ''; } return; }
+  if (!total) { clearBufferedBar(); return; }
   const parts = [];
   for (let i = 0; i < video.buffered.length; i++) {
-    const start = video.buffered.start(i) + base;
+    const start = Math.max(0, video.buffered.start(i) + base);
     const end = Math.min(total, video.buffered.end(i) + base);
-    parts.push([Math.max(0, start / total * 100), Math.max(0, (end - start) / total * 100)]);
+    if (end > start) parts.push([start / total * 100, (end - start) / total * 100]);
   }
   const key = parts.map(p => p[0].toFixed(2) + ':' + p[1].toFixed(2)).join('|');
   if (key === lastBufferedKey) return;
@@ -958,10 +1030,19 @@ function updateBuffered() {
 }
 video.addEventListener('progress', updateBuffered);
 video.addEventListener('loadeddata', updateBuffered);
-video.addEventListener('seeked', () => { pendingSeek = null; syncSeekInput(); });
+video.addEventListener('seeked', () => {
+  pendingSeek = null;
+  if (abrState) abrState.pendingSeekTarget = null;
+  if (pendingAutoplay) {
+    pendingAutoplay = false;
+    video.play().catch(() => {});
+  }
+  syncSeekInput();
+});
 video.addEventListener('timeupdate', () => {
   if (abrState && isAbrMode()) pumpAbr(abrState);
   if (pendingSeek !== null) return;
+  if (!video.paused && video.readyState >= 3) clearBusy();
   syncSeekInput();
   if (!abrState && prefs.quality === 'auto' && autoPlaybackStarted && !video.paused && autoQuality !== 'original' && autoPlayingSince && Date.now() - autoPlayingSince >= 45000) {
     const conn = navigator.connection;
@@ -973,8 +1054,11 @@ video.addEventListener('timeupdate', () => {
   }
 });
 video.addEventListener('playing', () => {
-  $('busy').hidden = true;
+  clearBusy();
+  $('replayOverlay').hidden = true;
   setIcon($('play'), 'pause');
+  $('play').title = 'Play or pause (Space)';
+  $('play').setAttribute('aria-label', 'Play or pause');
   autoPlaybackStarted = true;
   clearTimeout(autoStallTimer);
   autoStallTimer = null;
@@ -984,15 +1068,16 @@ video.addEventListener('playing', () => {
   showControls();
 });
 video.addEventListener('waiting', () => {
-  if (current) $('busy').hidden = false;
   if (abrState && isAbrMode()) pumpAbr(abrState);
   showControls();
-  if (prefs.quality === 'auto' && current && autoPlaybackStarted && !video.paused && pendingSeek === null && bufferedAhead() < 1.5) {
+  const inFsGrace = Date.now() - fullscreenTransitionAt < 2500;
+  if (current && !inFsGrace) showBusySoon('Buffering stream…', 250);
+  if (prefs.quality === 'auto' && current && autoPlaybackStarted && !video.paused && pendingSeek === null && !inFsGrace && bufferedAhead() < 0.8) {
     autoPlayingSince = 0;
     if (!autoStallConfirmTimer) {
       autoStallConfirmTimer = setTimeout(() => {
         autoStallConfirmTimer = null;
-        if (prefs.quality !== 'auto' || !current || video.paused || pendingSeek !== null || video.readyState >= 3 || bufferedAhead() >= 1.5) return;
+        if (prefs.quality !== 'auto' || !current || video.paused || pendingSeek !== null || video.readyState >= 3 || bufferedAhead() >= 0.8) return;
         const now = Date.now();
         autoStallTimes = autoStallTimes.filter(t => now - t < 45000);
         autoStallTimes.push(now);
@@ -1004,33 +1089,71 @@ video.addEventListener('waiting', () => {
     if (!autoStallTimer) {
       autoStallTimer = setTimeout(() => {
         autoStallTimer = null;
-        if (prefs.quality === 'auto' && current && !video.paused && pendingSeek === null && video.readyState < 3 && bufferedAhead() < 1.5) {
+        if (prefs.quality === 'auto' && current && !video.paused && pendingSeek === null && video.readyState < 3 && bufferedAhead() < 0.8) {
           applyAutoQuality(stepQualityDown(autoQuality), 'stall', true);
         }
       }, 6000);
     }
   }
 });
-video.addEventListener('canplay', () => { $('busy').hidden = true; updateBuffered(); showControls(); });
+video.addEventListener('canplay', () => {
+  if (!isServerStream() && !(abrState && isAbrMode()) && pendingSeek !== null && pendingSeek > 0) {
+    const target = pendingSeek;
+    if (Math.abs((video.currentTime || 0) - target) > 0.5) {
+      try { video.currentTime = target; } catch {}
+    } else {
+      pendingSeek = null;
+      if (pendingAutoplay) {
+        pendingAutoplay = false;
+        video.play().catch(() => {});
+      }
+    }
+  } else if (pendingAutoplay && pendingSeek === null) {
+    pendingAutoplay = false;
+    video.play().catch(() => {});
+  }
+  clearBusy();
+  updateBuffered();
+  showControls();
+});
+video.addEventListener('canplaythrough', () => { clearBusy(); updateBuffered(); });
 video.addEventListener('pause', () => {
+  clearBusy();
   clearTimeout(autoStallTimer);
   autoStallTimer = null;
   clearTimeout(autoStallConfirmTimer);
   autoStallConfirmTimer = null;
   autoPlayingSince = 0;
-  setIcon($('play'), 'play');
+  if (!video.ended) {
+    setIcon($('play'), 'play');
+    $('play').title = 'Play or pause (Space)';
+    $('play').setAttribute('aria-label', 'Play or pause');
+  }
   showControls();
 });
 video.addEventListener('ended', () => {
+  clearBusy();
   clearTimeout(autoStallTimer);
   autoStallTimer = null;
   clearTimeout(autoStallConfirmTimer);
   autoStallConfirmTimer = null;
   autoPlayingSince = 0;
-  if (prefs.loop && current) { seek(0); video.play().catch(() => {}); }
+  if (prefs.loop && current) {
+    replayCurrent();
+    return;
+  }
+  if (current) {
+    $('replayOverlay').hidden = false;
+    setIcon($('play'), 'refresh');
+    $('play').title = 'Play again (Space)';
+    $('play').setAttribute('aria-label', 'Play again');
+    showControls();
+  }
 });
 video.addEventListener('error', () => {
   if (!current) return;
+  clearBusy();
+  $('replayOverlay').hidden = true;
   if (abrState && !abrForceFallback) {
     const at = position();
     const resume = !video.paused;
@@ -1044,7 +1167,6 @@ video.addEventListener('error', () => {
   }
   clearTimeout(autoStallTimer);
   autoStallTimer = null;
-  $('busy').hidden = true;
   $('playerError').hidden = false;
   showControls();
 $('retryCompat').hidden = staticMode || !!current?.directSrc || activeQuality() !== 'original';
@@ -1106,9 +1228,21 @@ $('theater').addEventListener('pointerdown', event => {
 for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { seekingBar = false; if (pointerEngaged) { pointerEngaged = false; showControls(); } });
 
 async function fullscreen() {
-  try { document.fullscreenElement ? await document.exitFullscreen() : await $('theater').requestFullscreen(); }
-  catch { toast('Fullscreen unavailable.'); }
+  try {
+    fullscreenTransitionAt = Date.now();
+    document.fullscreenElement ? await document.exitFullscreen() : await $('theater').requestFullscreen();
+  } catch { toast('Fullscreen unavailable.'); }
 }
+document.addEventListener('fullscreenchange', () => {
+  fullscreenTransitionAt = Date.now();
+  if (document.fullscreenElement) {
+    stopAmbient();
+  } else if (prefs.ambient && !video.paused && !video.ended) {
+    startAmbient();
+  }
+  if (!video.paused && video.readyState >= 3) clearBusy();
+  showControls();
+});
 async function pip() {
   try {
     if (document.pictureInPictureElement) await document.exitPictureInPicture();
@@ -1179,7 +1313,7 @@ let ambientFailed = false;
 function stopAmbient() { clearTimeout(ambientTimer); ambientTimer = null; }
 function ambientFrame() {
   ambientTimer = null;
-  if (!prefs.ambient || document.hidden || !ambientContext || ambientFailed) return;
+  if (!prefs.ambient || document.hidden || document.fullscreenElement || !ambientContext || ambientFailed) return;
   if (video.readyState >= 2 && video.videoWidth) {
     try {
       ambientContext.drawImage(video, 0, 0, 48, 27);
@@ -1261,21 +1395,30 @@ $('resetSettings').onclick = () => {
   toast('Settings reset.');
 };
 $('closeVideo').onclick = () => {
+  clearBusy();
   teardownAbr();
   abrForceFallback = false;
   resetAutoAdaptation();
   video.pause();
   current = null;
+  pendingSeek = null;
+  pendingAutoplay = false;
+  base = 0;
   video.removeAttribute('src');
   video.load();
+  clearBufferedBar();
   clearSubs();
-  $('busy').hidden = $('playerError').hidden = true;
+  $('replayOverlay').hidden = $('playerError').hidden = true;
   $('welcome').hidden = false;
   $('theater').classList.add('is-idle');
   $('closeVideo').hidden = true;
   $('codecChip').hidden = true;
   $('nowLabel').textContent = 'READY TO STREAM';
   $('nowTitle').textContent = 'Paste a link above to start watching';
+  $('elapsed').textContent = '0:00';
+  $('duration').textContent = '0:00';
+  $('seek').value = 0;
+  fillRange($('seek'));
   document.title = 'Media Bridge';
 };
 

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1018">
   <title>Media Bridge</title>
-  <link rel="icon" href="./logo.png?v=media-bridge-3" type="image/png">
-  <link rel="stylesheet" href="./style.css?v=media-bridge-3">
+  <link rel="icon" href="./logo.png?v=media-bridge-4" type="image/png">
+  <link rel="stylesheet" href="./style.css?v=media-bridge-4">
 </head>
 <body>
   <div class="ambient-scene" id="ambientScene" aria-hidden="true">
@@ -53,6 +53,9 @@
           <p>Supports direct MP4/WebM/MKV links, HLS/M3U8 streams, and open video sites.<br>Switch quality anytime to match your Wi-Fi speed.</p>
         </div>
         <div id="busy" class="loading-overlay" hidden><span class="progress-ring" aria-hidden="true"></span><span id="busyText">Preparing stream…</span></div>
+        <div id="replayOverlay" class="replay-overlay" hidden>
+          <button id="replayBtn" class="button primary replay-button" type="button"><span data-icon="refresh"></span><span>Play again</span></button>
+        </div>
         <div id="playerError" class="player-error" hidden>
           <span data-icon="alert"></span>
           <h3>Playback interrupted.</h3>
@@ -148,6 +151,6 @@
   <input id="subFile" type="file" accept=".srt,.vtt" aria-label="Subtitle file" hidden>
   <input id="localFileInput" type="file" accept="video/*,.mkv,.mp4,.m4v,.webm,.ogv,.mov,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg,.3gp" aria-label="Local video file" hidden>
   <div id="toast" class="toast" role="status" hidden><span data-icon="check"></span><span id="toastText"></span></div>
-  <script src="./app.js?v=media-bridge-3"></script>
+  <script src="./app.js?v=media-bridge-4"></script>
 </body>
 </html>
