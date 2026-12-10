@@ -742,7 +742,7 @@ function playDirectClientMedia({ title, sourceUrl, host, directSrc, addToRecent 
   $('duration').textContent = '0:00';
   $('codecChip').textContent = host || 'Browser';
   $('codecChip').hidden = false;
-  document.title = current.title + ' — STREAM';
+  document.title = current.title + ' — FRAME Media Player';
   if (addToRecent && sourceUrl) addRecent({ sourceUrl, title: current.title, host });
   source(0);
   $('theater').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
@@ -1263,7 +1263,7 @@ $('closeVideo').onclick = () => {
   $('codecChip').hidden = true;
   $('nowLabel').textContent = 'READY TO STREAM';
   $('nowTitle').textContent = 'Paste a link above to start watching';
-  document.title = 'STREAM — Open Video Streamer';
+  document.title = 'FRAME Media Player';
 };
 
 document.addEventListener('keydown', event => {
