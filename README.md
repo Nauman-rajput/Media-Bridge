@@ -1,14 +1,14 @@
 <div align="center">
 
-# FRAME Media Player
+# Media Bridge
 
-**A modern, self-hosted media player for local files, direct video links, and online streams.**
+**A self-hosted media hub for local video playback, direct links, and online streams.**
 
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![License](https://img.shields.io/badge/License-Not%20Specified-lightgrey)](#license)
 
-[Repository](https://github.com/Nauman-rajput/FRAME-Local-Video-Player) · [Issues](https://github.com/Nauman-rajput/FRAME-Local-Video-Player/issues)
+[Repository](https://github.com/Nauman-rajput/Media-Bridge) · [Issues](https://github.com/Nauman-rajput/Media-Bridge/issues)
 
 </div>
 
@@ -16,7 +16,7 @@
 
 ## Overview
 
-FRAME Media Player is a lightweight, self-hosted media player project built with vanilla HTML, CSS, and JavaScript, backed by a Node.js server. It brings local video playback and online streaming into one interface, with playback controls, subtitle support, and optional FFmpeg-based stream compatibility.
+Media Bridge is a lightweight, self-hosted media hub built with vanilla HTML, CSS, and JavaScript, backed by a Node.js server. It brings local video playback and online streaming into one interface, with playback controls, subtitle support, and optional FFmpeg-based stream compatibility.
 
 The project is designed to run on your own computer. It does not require a front-end framework or an npm dependency installation.
 
@@ -149,6 +149,6 @@ No license file is currently included. Unless a license is added, the repository
 
 <div align="center">
 
-**FRAME Media Player · Local media. Online streams. One player.**
+**Media Bridge · Your local media, connected.**
 
 </div>
