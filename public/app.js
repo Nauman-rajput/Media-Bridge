@@ -3,6 +3,7 @@
 const ICONS = {
   play: '<path d="m9 5 11 7-11 7Z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
+  replay: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
   repeat: '<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/>',
   volume: '<path d="M11 4 6 8H3v8h3l5 4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
   muted: '<path d="M11 4 6 8H3v8h3l5 4Zm5 5 6 6m0-6-6 6"/>',
@@ -1147,7 +1148,7 @@ video.addEventListener('ended', () => {
   }
   if (current) {
     $('replayOverlay').hidden = false;
-    setIcon($('play'), 'refresh');
+    setIcon($('play'), 'replay');
     $('play').title = 'Play again (Space)';
     $('play').setAttribute('aria-label', 'Play again');
     showControls();

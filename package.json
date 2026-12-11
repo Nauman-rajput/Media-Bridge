@@ -1,7 +1,7 @@
 {
   "name": "media-bridge",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A self-hosted media hub for local video playback, direct links, and online streams.",
   "keywords": [
     "media-player",
